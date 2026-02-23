@@ -44,3 +44,50 @@ const App = () => {
 
   const createNewChat = (initialMessage: string = "") => {
     const newChat: Chat = {
+      id: uuidv4(),
+      displayId: `Chat ${new Date().toLocaleDateString(
+        "en-GB"
+      )} ${new Date().toLocaleTimeString()}`,
+      messages: initialMessage
+        ? [
+            {
+              type: "prompt" as const,
+              text: initialMessage,
+              timestamp: new Date().toLocaleTimeString(),
+            },
+          ]
+        : [],
+    };
+
+    const updatedChats = [newChat, ...chats];
+    setChats(updatedChats);
+    localStorage.setItem("chats", JSON.stringify(updatedChats));
+    localStorage.setItem(newChat.id, JSON.stringify(newChat.messages));
+    setActiveChat(newChat.id);
+  };
+
+  return (
+    <div className="container">
+      {currentView === "start" && (
+        <ChatBotStart onStartChat={handleStartChat} />
+      )}
+      {currentView === "chat" && (
+        <ChatBotApp
+          chats={chats}
+          setChats={setChats}
+          activeChat={activeChat}
+          setActiveChat={setActiveChat}
+          onNewChat={createNewChat}
+          onNavigateToInsights={() => setCurrentView("insights")}
+        />
+      )}
+      {currentView === "insights" && (
+        <BusinessInsights onBack={() => setCurrentView("chat")} />
+      )}
+    </div>
+  );
+};
+
+export default App;
+
+export type { Message, Chat };
