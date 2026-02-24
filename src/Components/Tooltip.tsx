@@ -72,3 +72,77 @@ const Tooltip: React.FC<TooltipProps> = ({
       case "top":
         style.top = `${rect.top}px`;
         style.left = `${rect.left + rect.width / 2}px`;
+        style.transform = "translate(-50%, calc(-100% - 8px))";
+        break;
+      case "bottom":
+        style.top = `${rect.bottom}px`;
+        style.left = `${rect.left + rect.width / 2}px`;
+        style.transform = "translate(-50%, 8px)";
+        break;
+      case "left":
+        style.top = `${rect.top + rect.height / 2}px`;
+        style.left = `${rect.left}px`;
+        style.transform = "translate(calc(-100% - 8px), -50%)";
+        break;
+      case "right":
+        style.top = `${rect.top + rect.height / 2}px`;
+        style.left = `${rect.right}px`;
+        style.transform = "translate(8px, -50%)";
+        break;
+    }
+
+    return style;
+  };
+
+  const handleMouseEnter = () => {
+    // Check if the wrapped element is position: fixed
+    let elementIsFixed = false;
+    if (wrapperRef.current && wrapperRef.current.firstElementChild) {
+      const element = wrapperRef.current.firstElementChild as HTMLElement;
+      const styles = window.getComputedStyle(element);
+      if (styles.position === "fixed") {
+        elementIsFixed = true;
+        setIsFixed(true);
+      }
+    }
+
+    const adjustedPos = getAdjustedPosition();
+    setFinalPosition(adjustedPos);
+    timeoutRef.current = setTimeout(() => {
+      setIsVisible(true);
+      if (elementIsFixed) {
+        setTooltipStyle(calculateFixedPosition(adjustedPos));
+      }
+    }, 150);
+  };
+
+  const handleMouseLeave = () => {
+    if (timeoutRef.current) {
+      clearTimeout(timeoutRef.current);
+    }
+    setIsVisible(false);
+  };
+
+  return (
+    <div
+      ref={wrapperRef}
+      className={`tooltip-wrapper ${isFixed ? "tooltip-wrapper-fixed" : ""}`}
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
+    >
+      {children}
+      {isVisible && (
+        <div
+          ref={tooltipRef}
+          className={`tooltip tooltip-${finalPosition}`}
+          style={isFixed ? tooltipStyle : {}}
+        >
+          {text}
+          <div className={`tooltip-arrow tooltip-arrow-${finalPosition}`}></div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default Tooltip;
