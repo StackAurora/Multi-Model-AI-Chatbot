@@ -88,3 +88,94 @@ const ChatBotApp: React.FC<ChatBotAppProps> = ({
       errorTimeoutRef.current = setTimeout(() => {
         setErrorMessage("");
       }, 7000);
+
+      // Cleanup timeout on unmount or when errorMessage changes
+      return () => {
+        if (errorTimeoutRef.current) {
+          clearTimeout(errorTimeoutRef.current);
+        }
+      };
+    }
+  }, [errorMessage]);
+
+  // Function to manually dismiss error message
+  const dismissError = () => {
+    if (errorTimeoutRef.current) {
+      clearTimeout(errorTimeoutRef.current);
+    }
+    setErrorMessage("");
+  };
+
+  // Close emoji picker when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        emojiPickerRef.current &&
+        !emojiPickerRef.current.contains(event.target as Node) &&
+        !(event.target as HTMLElement).closest(".emoji")
+      ) {
+        setShowEmojiPicker(false);
+      }
+    };
+
+    if (showEmojiPicker) {
+      document.addEventListener("mousedown", handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [showEmojiPicker]);
+
+  // Close provider dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        providerDropdownRef.current &&
+        !providerDropdownRef.current.contains(event.target as Node) &&
+        !(event.target as HTMLElement).closest(".provider-btn")
+      ) {
+        setShowProviderDropdown(false);
+      }
+    };
+
+    if (showProviderDropdown) {
+      document.addEventListener("mousedown", handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [showProviderDropdown]);
+
+  const handleEmojiSelect = (emoji: EmojiData) => {
+    setInputValue((prevInput) => prevInput + emoji.native);
+  };
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setInputValue(e.target.value);
+  };
+
+  // Analytics tracking function
+  const trackEvent = async (
+    eventType: string,
+    provider?: string,
+    success?: boolean,
+    duration?: number
+  ) => {
+    // In development, skip API calls - only works in production
+    if (import.meta.env.DEV) {
+      console.log("📊 Analytics tracking (dev mode):", {
+        eventType,
+        provider,
+        success,
+      });
+      return;
+    }
+
+    try {
+      const sessionId =
+        localStorage.getItem("sessionId") ||
+        (() => {
+          const newSessionId = `session_${Date.now()}_${Math.random()
+            .toString(36)
