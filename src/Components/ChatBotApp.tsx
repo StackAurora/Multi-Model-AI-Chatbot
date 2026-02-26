@@ -179,3 +179,93 @@ const ChatBotApp: React.FC<ChatBotAppProps> = ({
         (() => {
           const newSessionId = `session_${Date.now()}_${Math.random()
             .toString(36)
+            .substr(2, 9)}`;
+          localStorage.setItem("sessionId", newSessionId);
+          return newSessionId;
+        })();
+
+      await fetch("/api/events", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          sessionId,
+          eventType,
+          provider: provider || null,
+          success: success !== undefined ? success : true,
+          duration: duration || null,
+          metadata: JSON.stringify({ timestamp: new Date().toISOString() }),
+        }),
+      });
+    } catch {
+      // Silently fail - don't interrupt user experience
+    }
+  };
+
+  const sendMessage = async () => {
+    if (inputValue.trim() === "") return;
+
+    const userMessage = inputValue;
+    const newMessage: Message = {
+      type: "prompt",
+      text: userMessage,
+      timestamp: new Date().toLocaleTimeString(),
+    };
+
+    if (!activeChat) {
+      onNewChat(userMessage);
+      setInputValue("");
+    } else {
+      const updatedMessages = [...messages, newMessage];
+      setMessages(updatedMessages);
+      localStorage.setItem(activeChat, JSON.stringify(updatedMessages));
+      setInputValue("");
+      setErrorMessage("");
+
+      const updatedChats = chats.map((chat) => {
+        if (chat.id === activeChat) {
+          return { ...chat, messages: updatedMessages };
+        }
+        return chat;
+      });
+      setChats(updatedChats);
+      localStorage.setItem("chats", JSON.stringify(updatedChats));
+      setIsTyping(true);
+
+      const startTime = Date.now();
+
+      try {
+        // Use the new AI service with automatic fallback
+        const aiResponse = await aiService.getChatResponse({
+          message: userMessage,
+          provider: selectedProvider,
+        });
+
+        const duration = Date.now() - startTime;
+
+        if (aiResponse.success) {
+          // Track successful API call
+          await trackEvent("api_call", aiResponse.provider, true, duration);
+          const newResponse: Message = {
+            type: "response",
+            text: aiResponse.content,
+            timestamp: new Date().toLocaleTimeString(),
+          };
+
+          const updatedMessagesWithResponse = [...updatedMessages, newResponse];
+          setMessages(updatedMessagesWithResponse);
+          localStorage.setItem(
+            activeChat,
+            JSON.stringify(updatedMessagesWithResponse)
+          );
+
+          const updatedChatsWithResponse = chats.map((chat) => {
+            if (chat.id === activeChat) {
+              return { ...chat, messages: updatedMessagesWithResponse };
+            }
+            return chat;
+          });
+          setChats(updatedChatsWithResponse);
+          localStorage.setItem(
+            "chats",
