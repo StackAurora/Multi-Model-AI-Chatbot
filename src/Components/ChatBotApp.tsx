@@ -269,3 +269,94 @@ const ChatBotApp: React.FC<ChatBotAppProps> = ({
           setChats(updatedChatsWithResponse);
           localStorage.setItem(
             "chats",
+            JSON.stringify(updatedChatsWithResponse)
+          );
+
+          // Show which provider was used
+          console.log(`✅ Response from ${aiResponse.provider}`);
+        } else {
+          // Track failed API call
+          await trackEvent(
+            "api_call",
+            aiResponse.provider || "unknown",
+            false,
+            duration
+          );
+
+          // Handle error - check if it's a rate limit error
+          const isRateLimitError = aiResponse.error?.includes("rate limit") || 
+                                  aiResponse.error?.includes("rate limit exceeded");
+          
+          let errorDisplayText = aiResponse.error || "Failed to get response from AI providers";
+          
+          // Format rate limit errors more user-friendly
+          if (isRateLimitError) {
+            errorDisplayText = `Sorry, ${aiResponse.provider} is currently rate-limited. Please select another AI provider (Groq, OpenRouter, or Hugging Face) from the dropdown menu, or try again later.`;
+          }
+
+          setErrorMessage(`Error: ${errorDisplayText}`);
+
+          const errorResponse: Message = {
+            type: "response",
+            text: errorDisplayText,
+            timestamp: new Date().toLocaleTimeString(),
+          };
+
+          const updatedMessagesWithError = [...updatedMessages, errorResponse];
+          setMessages(updatedMessagesWithError);
+          localStorage.setItem(
+            activeChat,
+            JSON.stringify(updatedMessagesWithError)
+          );
+        }
+      } catch (error) {
+        const duration = Date.now() - startTime;
+        await trackEvent("api_call", "unknown", false, duration);
+
+        console.error("AI Service Error:", error);
+        setErrorMessage(
+          error instanceof Error ? error.message : "Unknown error occurred"
+        );
+
+        const errorResponse: Message = {
+          type: "response",
+          text: "Sorry, an unexpected error occurred. Please try again.",
+          timestamp: new Date().toLocaleTimeString(),
+        };
+
+        const updatedMessagesWithError = [...updatedMessages, errorResponse];
+        setMessages(updatedMessagesWithError);
+        localStorage.setItem(
+          activeChat,
+          JSON.stringify(updatedMessagesWithError)
+        );
+      } finally {
+        setIsTyping(false);
+      }
+
+      // Original OpenAI API code (commented out for future use)
+      // const response = await fetch(
+      //   "https://api.openai.com/v1/chat/completions",
+      //   {
+      //     method: "POST",
+      //     headers: {
+      //       "Content-Type": "application/json",
+      //       Authorization: `Bearer ${import.meta.env.VITE_OPENAI_API_KEY}`,
+      //     },
+      //     body: JSON.stringify({
+      //       model: "gpt-3.5-turbo",
+      //       messages: [{ role: "user", content: inputValue }],
+      //       max_tokens: 500,
+      //     }),
+      //   }
+      // );
+
+      // const data = await response.json();
+      // const chatResponse = data.choices[0].message.content.trim();
+
+      // const newResponse: Message = {
+      //   type: "response",
+      //   text: chatResponse,
+      //   timestamp: new Date().toLocaleTimeString(),
+      // };
+
