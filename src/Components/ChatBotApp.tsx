@@ -541,3 +541,93 @@ const ChatBotApp: React.FC<ChatBotAppProps> = ({
                       <button
                         key={provider.name}
                         className={`provider-option ${
+                          selectedProvider === provider.name ? "active" : ""
+                        }`}
+                        onClick={() => {
+                          setSelectedProvider(provider.name as AIProvider);
+                          setShowProviderDropdown(false);
+                        }}
+                      >
+                        {provider.icon} {provider.displayName}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+        {errorMessage && (
+          <div className="error-message">
+            <span>{errorMessage}</span>
+            <button
+              onClick={dismissError}
+              className="error-close-button"
+              aria-label="Close error message"
+            >
+              <X size={20} />
+            </button>
+          </div>
+        )}
+        <div className="chat">
+          {messages.map((msg, index) => (
+            <div
+              key={index}
+              className={msg.type === "prompt" ? "prompt" : "response"}
+            >
+              {msg.text} <span>{msg.timestamp}</span>
+            </div>
+          ))}
+          {isTyping && <TypingIndicator />}
+          <div ref={chatEndRef}></div>
+        </div>
+
+        {/* Message Form */}
+        <form className="msg-form" onSubmit={(e) => e.preventDefault()}>
+          <Tooltip text="Emoji Picker" position="top">
+            <i
+              className="fa-solid fa-face-smile emoji"
+              onClick={() => setShowEmojiPicker((prev) => !prev)}
+            ></i>
+          </Tooltip>
+          {showEmojiPicker && (
+            <div
+              className="picker"
+              ref={emojiPickerRef}
+              style={{
+                maxWidth:
+                  window.innerWidth <= 640
+                    ? "calc(100vw - 1rem)"
+                    : window.innerWidth <= 900
+                    ? "calc(100vw - 2rem)"
+                    : "none",
+                width:
+                  window.innerWidth <= 640
+                    ? "calc(100vw - 1rem)"
+                    : window.innerWidth <= 900
+                    ? "calc(100vw - 2rem)"
+                    : "auto",
+              }}
+            >
+              <Picker data={data} onEmojiSelect={handleEmojiSelect} />
+            </div>
+          )}
+          <input
+            type="text"
+            className="msg-input"
+            placeholder="Type a message..."
+            value={inputValue}
+            onChange={handleInputChange}
+            onKeyDown={handleKeyDown}
+            onFocus={() => setShowEmojiPicker(false)}
+          />
+          <Tooltip text="Send Message" position="top">
+            <i className="fa-solid fa-paper-plane" onClick={sendMessage}></i>
+          </Tooltip>
+        </form>
+      </div>
+    </div>
+  );
+};
+
+export default ChatBotApp;
