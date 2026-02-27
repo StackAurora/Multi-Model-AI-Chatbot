@@ -360,3 +360,93 @@ const ChatBotApp: React.FC<ChatBotAppProps> = ({
       //   timestamp: new Date().toLocaleTimeString(),
       // };
 
+      // const updatedMessagesWithResponse = [...updatedMessages, newResponse];
+      // setMessages(updatedMessagesWithResponse);
+      // localStorage.setItem(
+      //   activeChat,
+      //   JSON.stringify(updatedMessagesWithResponse)
+      // );
+      // setIsTyping(false);
+
+      // const updatedChatsWithResponse = chats.map((chat) => {
+      //   if (chat.id === activeChat) {
+      //     return { ...chat, messages: updatedMessagesWithResponse };
+      //   }
+      //   return chat;
+      // });
+      // setChats(updatedChatsWithResponse);
+      // localStorage.setItem("chats", JSON.stringify(updatedChatsWithResponse));
+    }
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      sendMessage();
+    }
+  };
+
+  const handleSelectChat = (id: string) => {
+    setActiveChat(id);
+  };
+
+  const handleDeleteChat = (id: string) => {
+    const updatedChats = chats.filter((chat) => chat.id !== id);
+    setChats(updatedChats);
+    localStorage.setItem("chats", JSON.stringify(updatedChats));
+    localStorage.removeItem(id);
+
+    if (id === activeChat) {
+      const newActiveChat = updatedChats.length > 0 ? updatedChats[0].id : null;
+      setActiveChat(newActiveChat);
+    }
+  };
+
+  useEffect(() => {
+    chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages]);
+
+  return (
+    <div className="chat-app">
+      {/* Chat List */}
+      <div className={`chat-list ${isChatListCollapsed ? "collapsed" : ""}`}>
+        <div className="chat-list-header">
+          <h2>
+            <MessageCircleMore size={28} />
+            Chat List
+          </h2>
+          <Tooltip text="New Chat" position="bottom">
+            <MessageCirclePlus
+              size={24}
+              className="new-chat"
+              onClick={() => onNewChat()}
+            />
+          </Tooltip>
+        </div>
+        <div className="chat-list-items-wrapper">
+          {chats.map((chat) => (
+            <div
+              key={chat.id}
+              className={`chat-list-item ${
+                chat.id === activeChat ? "active" : ""
+              }`}
+              onClick={() => handleSelectChat(chat.id)}
+            >
+              <h4>{chat.displayId}</h4>
+              <Tooltip text="Delete Chat" position="left">
+                <XCircle
+                  size={20}
+                  onClick={(e: React.MouseEvent) => {
+                    e.stopPropagation();
+                    handleDeleteChat(chat.id);
+                  }}
+                />
+              </Tooltip>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Toggle Button - Always visible on mobile */}
+      <Tooltip
+        text={isChatListCollapsed ? "Show Chat List" : "Hide Chat List"}
