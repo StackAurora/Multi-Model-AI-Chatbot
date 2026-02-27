@@ -450,3 +450,94 @@ const ChatBotApp: React.FC<ChatBotAppProps> = ({
       {/* Toggle Button - Always visible on mobile */}
       <Tooltip
         text={isChatListCollapsed ? "Show Chat List" : "Hide Chat List"}
+        position="right"
+      >
+        <button
+          className={`chat-list-toggle-btn ${
+            isChatListCollapsed ? "collapsed" : ""
+          }`}
+          onClick={() => setIsChatListCollapsed(!isChatListCollapsed)}
+        >
+          {isChatListCollapsed ? <Menu size={28} /> : <X size={28} />}
+        </button>
+      </Tooltip>
+
+      {/* Insights Button */}
+      <Tooltip text="View Analytics" position="right">
+        <button className="insights-toggle-btn" onClick={onNavigateToInsights}>
+          <BarChart3 size={28} />
+        </button>
+      </Tooltip>
+
+      {/* Chat Window */}
+      <div className="chat-window">
+        <div className="chat-title">
+          <div className="chat-title-left">
+            <h3>
+              <span className="chat-title-text">{chatTitleText}</span>
+              {chatTitleText === "Chat with AI" && (
+                <span className="typewriter-cursor">_</span>
+              )}
+            </h3>
+          </div>
+          <div className="chat-title-right">
+            <div className="provider-selector-container">
+              <span className="provider-label">Select AI Model:</span>
+              <div className="provider-selector">
+                <Tooltip text="Select AI Model" position="bottom">
+                  <button
+                    className="provider-btn"
+                    onClick={() =>
+                      setShowProviderDropdown(!showProviderDropdown)
+                    }
+                  >
+                    {selectedProvider ? (
+                      `${
+                        getAvailableProviders().find(
+                          (p) => p.name === selectedProvider
+                        )?.icon || ""
+                      } ${
+                        getAvailableProviders().find(
+                          (p) => p.name === selectedProvider
+                        )?.displayName || selectedProvider
+                      }`
+                    ) : (
+                      <span
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "0.5rem",
+                        }}
+                      >
+                        <BotMessageSquare size={20} />
+                        Auto
+                      </span>
+                    )}
+                  </button>
+                </Tooltip>
+                {showProviderDropdown && (
+                  <div className="provider-dropdown" ref={providerDropdownRef}>
+                    <button
+                      className={`provider-option ${
+                        !selectedProvider ? "active" : ""
+                      }`}
+                      onClick={() => {
+                        setSelectedProvider(undefined);
+                        setShowProviderDropdown(false);
+                      }}
+                    >
+                      <span
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "0.5rem",
+                        }}
+                      >
+                        <BotMessageSquare size={18} />
+                        Auto (Fallback)
+                      </span>
+                    </button>
+                    {getAvailableProviders().map((provider) => (
+                      <button
+                        key={provider.name}
+                        className={`provider-option ${
