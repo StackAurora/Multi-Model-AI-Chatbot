@@ -89,3 +89,95 @@ class AIService {
   private async callGroqAPI(message: string, apiKey: string): Promise<string> {
     const response = await fetch(
       "https://api.groq.com/openai/v1/chat/completions",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${apiKey}`,
+        },
+        body: JSON.stringify({
+          model: "llama-3.1-8b-instant",
+          messages: [{ role: "user", content: message }],
+          max_tokens: 500,
+        }),
+      }
+    );
+
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw new Error(
+        `Groq API error: ${response.status} ${
+          response.statusText
+        } - ${JSON.stringify(errorData)}`
+      );
+    }
+
+    const data = await response.json();
+    return data.choices[0].message.content.trim();
+  }
+
+  private async callOpenRouterAPI(
+    message: string,
+    apiKey: string
+  ): Promise<string> {
+    const response = await fetch(
+      "https://openrouter.ai/api/v1/chat/completions",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${apiKey}`,
+          "HTTP-Referer": window.location.origin,
+          "X-Title": "AI Chat Bot",
+        },
+        body: JSON.stringify({
+          model: "meta-llama/llama-3.2-3b-instruct:free",
+          messages: [{ role: "user", content: message }],
+          max_tokens: 500,
+        }),
+      }
+    );
+
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw new Error(
+        `OpenRouter API error: ${response.status} ${
+          response.statusText
+        } - ${JSON.stringify(errorData)}`
+      );
+    }
+
+    const data = await response.json();
+    return data.choices[0].message.content.trim();
+  }
+
+  private async callHuggingFaceAPI(
+    message: string,
+    apiKey: string
+  ): Promise<string> {
+    // List of reliable free-tier models (2025) - Using new Inference Providers API
+    const models = [
+      // New models (2025)
+      "meta-llama/Llama-3.1-8B-Instruct",
+      "mistralai/Mistral-7B-Instruct-v0.3",
+      "HuggingFaceH4/zephyr-7b-beta",
+      "tiiuae/falcon-7b-instruct",
+      "google/gemma-2b-it",
+      "NousResearch/Hermes-2-Pro-Mistral-7B",
+      // Legacy models as fallbacks
+      "mistralai/Mistral-7B-Instruct-v0.2",
+      "google/gemma-2b",
+      "google/gemma-7b",
+      "mistralai/Mixtral-8x7B-Instruct-v0.1",
+      "tiiuae/falcon-7b",
+      "microsoft/phi-1_5",
+      "bigscience/bloomz-560m",
+      "HuggingFaceH4/zephyr-7b-alpha",
+      "tiiuae/falcon-40b-instruct",
+      "facebook/bart-large-cnn", // Final fallback
+    ];
+
+    const failedModels: string[] = [];
+
+    for (const model of models) {
+      try {
