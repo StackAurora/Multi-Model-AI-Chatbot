@@ -181,3 +181,94 @@ class AIService {
 
     for (const model of models) {
       try {
+        const response = await fetch(
+          "https://router.huggingface.co/v1/chat/completions",
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${apiKey}`,
+            },
+            body: JSON.stringify({
+              model: model,
+              messages: [
+                { role: "system", content: "You are a helpful AI assistant." },
+                { role: "user", content: message },
+              ],
+              max_tokens: 256,
+              temperature: 0.7,
+            }),
+          }
+        );
+
+        if (response.ok) {
+          const data = await response.json();
+
+          // Special handling for bart-large-cnn (not a chat model)
+          if (model === "facebook/bart-large-cnn") {
+            const failedList = failedModels.join(", ");
+            return `Hugging Face chat models are currently unavailable. The following models failed: ${failedList}. Only the fallback model (bart-large-cnn) is available, but it's designed for text summarization, not chat. Please select another AI provider (Gemini, Groq, or OpenRouter) from the dropdown menu for better chat responses.`;
+          }
+
+          // Extract the generated text from the response
+          if (data?.choices?.[0]?.message?.content) {
+            console.log(`✅ Response from ${model}`);
+            return data.choices[0].message.content.trim();
+          }
+
+          return "I'm sorry, I couldn't process that.";
+        }
+
+        // If this model failed, try next one
+        failedModels.push(model);
+        console.warn(
+          `${model} failed (${response.status}), trying next model...`
+        );
+      } catch (error) {
+        failedModels.push(model);
+        console.warn(`${model} error:`, error);
+        continue;
+      }
+    }
+
+    // If all models failed
+    const failedList = failedModels.join(", ");
+    throw new Error(
+      `All Hugging Face chat models failed: ${failedList}. Please check your API key or try another provider.`
+    );
+  }
+
+  // OpenAI API - Last resort fallback (using new Responses API)
+  private async callOpenAIAPI(
+    message: string,
+    apiKey: string
+  ): Promise<string> {
+    const response = await fetch("https://api.openai.com/v1/responses", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${apiKey}`,
+      },
+      body: JSON.stringify({
+        model: "gpt-4o-mini",
+        input: message,
+        max_output_tokens: 500,
+      }),
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      const errorMessage = errorData.error?.message || response.statusText;
+
+      // Check if it's an authentication error (expired key)
+      if (response.status === 401 || response.status === 403) {
+        throw new Error(
+          `OpenAI API key has expired or is invalid. Please renew or regenerate your API key at https://platform.openai.com/api-keys. Otherwise, use another AI provider (Gemini, Groq, or OpenRouter) from the dropdown menu. Error: ${errorMessage}`
+        );
+      }
+
+      // Check if it's a rate limit error
+      if (response.status === 429) {
+        throw new Error(
+          `OpenAI API quota exceeded. You've reached your current usage limit. Please check your plan and billing details at https://platform.openai.com/account/billing. Otherwise, use another AI provider (Gemini, Groq, or OpenRouter) from the dropdown menu. Error: ${errorMessage}`
+        );
