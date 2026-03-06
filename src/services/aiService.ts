@@ -364,3 +364,94 @@ class AIService {
           provider: providerConfig.displayName,
           success: true,
         };
+      } catch (error) {
+        return {
+          content: "",
+          provider: providerConfig.displayName,
+          success: false,
+          error: error instanceof Error ? error.message : "Unknown error",
+        };
+      }
+    }
+
+    // Auto-fallback: Try providers in order of reliability
+    // Skip rate-limited providers to avoid wasting quota
+    // Note: Groq is first because it has better free tier limits (30 requests/minute)
+    const providers: Array<AIProvider> = [
+      "groq", // Better free tier: 30 req/min, unlimited daily
+      "gemini", // 15 req/min, 1500/day - more restrictive
+      "openrouter",
+      "huggingface",
+      "openai", // Last resort
+    ];
+
+    for (const providerName of providers) {
+      const providerConfig = AI_PROVIDERS[providerName];
+
+      if (!providerConfig.available || !providerConfig.apiKey) {
+        continue;
+      }
+
+      // Skip rate-limited providers in auto-fallback mode
+      if (this.isRateLimited(providerName)) {
+        console.log(`⏭️ Skipping ${providerConfig.displayName} (rate-limited)`);
+        continue;
+      }
+
+      try {
+        let content = "";
+        switch (providerName) {
+          case "gemini":
+            content = await this.callGeminiAPI(message, providerConfig.apiKey);
+            break;
+          case "groq":
+            content = await this.callGroqAPI(message, providerConfig.apiKey);
+            break;
+          case "openrouter":
+            content = await this.callOpenRouterAPI(
+              message,
+              providerConfig.apiKey
+            );
+            break;
+          case "huggingface":
+            content = await this.callHuggingFaceAPI(
+              message,
+              providerConfig.apiKey
+            );
+            break;
+          case "openai":
+            content = await this.callOpenAIAPI(message, providerConfig.apiKey);
+            break;
+        }
+
+        return {
+          content,
+          provider: providerConfig.displayName,
+          success: true,
+        };
+      } catch (error) {
+        // Check if it's a rate limit error
+        const errorMessage =
+          error instanceof Error ? error.message : String(error);
+        if (
+          errorMessage.includes("rate limit") ||
+          errorMessage.includes("429")
+        ) {
+          this.markRateLimited(providerName);
+        }
+        console.warn(`${providerConfig.displayName} failed:`, error);
+        continue; // Try next provider
+      }
+    }
+
+    return {
+      content: "",
+      provider: "None",
+      success: false,
+      error:
+        "All AI providers failed or are unavailable. Please check your API keys.",
+    };
+  }
+}
+
+export const aiService = new AIService();
