@@ -272,3 +272,95 @@ class AIService {
         throw new Error(
           `OpenAI API quota exceeded. You've reached your current usage limit. Please check your plan and billing details at https://platform.openai.com/account/billing. Otherwise, use another AI provider (Gemini, Groq, or OpenRouter) from the dropdown menu. Error: ${errorMessage}`
         );
+      }
+
+      throw new Error(
+        `OpenAI API error: ${response.status} ${response.statusText} - ${errorMessage}`
+      );
+    }
+
+    const data = await response.json();
+    // New Responses API structure
+    if (data.output && data.output.length > 0) {
+      const outputItem = data.output[0];
+      if (outputItem.content && outputItem.content.length > 0) {
+        const textContent = outputItem.content.find(
+          (item: any) => item.type === "output_text"
+        );
+        if (textContent && textContent.text) {
+          return textContent.text.trim();
+        }
+      }
+    }
+
+    // Fallback to old format if needed
+    return (
+      data.choices?.[0]?.message?.content?.trim() ||
+      "I'm sorry, I couldn't process that."
+    );
+  }
+
+  async getChatResponse(request: AIChatRequest): Promise<AIChatResponse> {
+    const { message, provider } = request;
+
+    // If specific provider requested, try only that one
+    if (provider) {
+      const providerConfig = getProvider(provider);
+      if (!providerConfig.available || !providerConfig.apiKey) {
+        return {
+          content: "",
+          provider: providerConfig.name,
+          success: false,
+          error: `${providerConfig.displayName} is not available`,
+        };
+      }
+
+      // Check if provider is rate-limited before making API call
+      if (this.isRateLimited(provider)) {
+        const timeRemaining = Math.ceil(
+          (this.RATE_LIMIT_COOLDOWN -
+            (Date.now() - (this.rateLimitedProviders.get(provider) || 0))) /
+            1000 /
+            60
+        );
+        return {
+          content: "",
+          provider: providerConfig.displayName,
+          success: false,
+          error: `${providerConfig.displayName} is currently rate-limited. Please try again in ${timeRemaining} minute(s), or select another provider (Groq, OpenRouter, etc.) from the dropdown.`,
+        };
+      }
+
+      try {
+        let content = "";
+        switch (provider) {
+          case "gemini":
+            content = await this.callGeminiAPI(message, providerConfig.apiKey);
+            break;
+          case "groq":
+            content = await this.callGroqAPI(message, providerConfig.apiKey);
+            break;
+          case "openrouter":
+            content = await this.callOpenRouterAPI(
+              message,
+              providerConfig.apiKey
+            );
+            break;
+          case "huggingface":
+            content = await this.callHuggingFaceAPI(
+              message,
+              providerConfig.apiKey
+            );
+            break;
+          case "openai":
+            content = await this.callOpenAIAPI(message, providerConfig.apiKey);
+            break;
+          default:
+            throw new Error(`Unknown provider: ${provider}`);
+        }
+
+        return {
+          content,
+          provider: providerConfig.displayName,
+          success: true,
+        };
