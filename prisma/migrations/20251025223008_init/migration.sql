@@ -30,3 +30,35 @@ CREATE TABLE "ProviderStats" (
     "provider" TEXT NOT NULL,
     "totalCalls" INTEGER NOT NULL DEFAULT 0,
     "successRate" DOUBLE PRECISION NOT NULL DEFAULT 0,
+    "avgDuration" INTEGER NOT NULL DEFAULT 0,
+    "lastUpdated" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "ProviderStats_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateIndex
+CREATE INDEX "Event_sessionId_idx" ON "Event"("sessionId");
+
+-- CreateIndex
+CREATE INDEX "Event_eventType_idx" ON "Event"("eventType");
+
+-- CreateIndex
+CREATE INDEX "Event_provider_idx" ON "Event"("provider");
+
+-- CreateIndex
+CREATE INDEX "Event_timestamp_idx" ON "Event"("timestamp");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "Session_sessionId_key" ON "Session"("sessionId");
+
+-- CreateIndex
+CREATE INDEX "Session_startedAt_idx" ON "Session"("startedAt");
+
+-- CreateIndex
+CREATE INDEX "Session_lastSeen_idx" ON "Session"("lastSeen");
+
+-- CreateIndex
+CREATE INDEX "ProviderStats_provider_idx" ON "ProviderStats"("provider");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "ProviderStats_provider_key" ON "ProviderStats"("provider");
