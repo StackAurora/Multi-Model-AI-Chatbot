@@ -38,3 +38,43 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           timestamps: [] as string[],
         };
       }
+
+      providerData[event.provider].totalCalls++;
+
+      if (event.success) {
+        providerData[event.provider].successfulCalls++;
+      } else {
+        providerData[event.provider].failedCalls++;
+      }
+
+      if (event.duration) {
+        providerData[event.provider].totalDuration += event.duration;
+      }
+
+      providerData[event.provider].timestamps.push(
+        event.timestamp.toISOString()
+      );
+    });
+
+    // Format the data
+    const formattedData = Object.entries(providerData).map(
+      ([provider, data]) => ({
+        provider,
+        totalCalls: data.totalCalls,
+        successfulCalls: data.successfulCalls,
+        failedCalls: data.failedCalls,
+        successRate: (data.successfulCalls / data.totalCalls) * 100,
+        avgDuration:
+          data.totalCalls > 0
+            ? Math.round(data.totalDuration / data.totalCalls)
+            : 0,
+        timestamps: data.timestamps,
+      })
+    );
+
+    return res.status(200).json({ providers: formattedData });
+  } catch (error) {
+    console.error("Error fetching provider stats:", error);
+    return res.status(500).json({ error: "Internal server error" });
+  }
+}
