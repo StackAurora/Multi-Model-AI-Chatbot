@@ -100,3 +100,105 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     // Get events grouped by day for trends
     const hourlyEvents = await prisma.event.findMany({
+      where: {
+        timestamp: {
+          gte: sevenDaysAgo,
+        },
+      },
+      select: {
+        timestamp: true,
+        eventType: true,
+        provider: true,
+      },
+    });
+
+    // Group by date
+    const dailyEvents: Record<string, number> = {};
+    hourlyEvents.forEach((event) => {
+      const date = event.timestamp.toISOString().split("T")[0];
+      dailyEvents[date] = (dailyEvents[date] || 0) + 1;
+    });
+
+    // Get detailed provider data
+    const providerData: Record<string, any> = {};
+
+    providerEvents.forEach((event) => {
+      if (!event.provider) return;
+
+      if (!providerData[event.provider]) {
+        providerData[event.provider] = {
+          totalCalls: 0,
+          successfulCalls: 0,
+          failedCalls: 0,
+          totalDuration: 0,
+          timestamps: [] as string[],
+        };
+      }
+
+      providerData[event.provider].totalCalls++;
+
+      if (event.success) {
+        providerData[event.provider].successfulCalls++;
+      } else {
+        providerData[event.provider].failedCalls++;
+      }
+
+      if (event.duration) {
+        providerData[event.provider].totalDuration += event.duration;
+      }
+
+      providerData[event.provider].timestamps.push(
+        event.timestamp.toISOString()
+      );
+    });
+
+    const formattedProviderData = Object.entries(providerData).map(
+      ([provider, data]) => ({
+        provider,
+        totalCalls: data.totalCalls,
+        successfulCalls: data.successfulCalls,
+        failedCalls: data.failedCalls,
+        successRate: (data.successfulCalls / data.totalCalls) * 100,
+        avgDuration:
+          data.totalCalls > 0
+            ? Math.round(data.totalDuration / data.totalCalls)
+            : 0,
+        timestamps: data.timestamps,
+      })
+    );
+
+    // ===== TIME & TRENDS DATA =====
+    // Group events by hour for today
+    const todayStart = new Date();
+    todayStart.setHours(0, 0, 0, 0);
+
+    const todayEvents = await prisma.event.findMany({
+      where: {
+        timestamp: { gte: todayStart },
+      },
+      select: { timestamp: true },
+    });
+
+    const hourlyActivity: Record<string, number> = {};
+    todayEvents.forEach((event) => {
+      const hour = event.timestamp.getHours();
+      hourlyActivity[hour] = (hourlyActivity[hour] || 0) + 1;
+    });
+
+    // ===== USER ENGAGEMENT DATA =====
+    // Calculate average conversation length (events per session)
+    const sessionsWithEvents = await prisma.event.groupBy({
+      by: ["sessionId"],
+      _count: { sessionId: true },
+    });
+
+    const eventCounts = sessionsWithEvents.map((s) => s._count.sessionId);
+    const avgEventsPerSession =
+      eventCounts.length > 0
+        ? Math.round(
+            eventCounts.reduce((a, b) => a + b, 0) / eventCounts.length
+          )
+        : 0;
+
+    // Session duration (estimate based on first/last event per session)
+    const sessionDurations: Record<string, any> = {};
