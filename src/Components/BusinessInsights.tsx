@@ -267,3 +267,93 @@ const BusinessInsights: React.FC<BusinessInsightsProps> = ({ onBack }) => {
               </div>
             </div>
           </div>
+        )}
+
+        {activeTab === "providers" && (
+          <div className="providers-grid">
+            {providerData.length > 0 ? (
+              providerData.map((provider) => (
+                <div key={provider.provider} className="provider-card">
+                  <div className="provider-header">
+                    <h3>{provider.provider}</h3>
+                    <span
+                      className={`badge ${
+                        provider.successRate > 90 ? "success" : "warning"
+                      }`}
+                    >
+                      {provider.successRate.toFixed(1)}%
+                    </span>
+                  </div>
+                  <div className="provider-stats">
+                    <div className="provider-stat">
+                      <span className="label">Total Calls:</span>
+                      <span className="value">{provider.totalCalls}</span>
+                    </div>
+                    <div className="provider-stat">
+                      <CheckCircle size={16} className="icon-success" />
+                      <span className="label">Successful:</span>
+                      <span className="value">{provider.successfulCalls}</span>
+                    </div>
+                    <div className="provider-stat">
+                      <XCircle size={16} className="icon-error" />
+                      <span className="label">Failed:</span>
+                      <span className="value">{provider.failedCalls}</span>
+                    </div>
+                    <div className="provider-stat">
+                      <Clock size={16} className="icon-info" />
+                      <span className="label">Avg Duration:</span>
+                      <span className="value">{provider.avgDuration}ms</span>
+                    </div>
+                  </div>
+                </div>
+              ))
+            ) : (
+              <div className="empty-state">
+                <MessageSquare size={48} />
+                <p>No provider data available yet</p>
+              </div>
+            )}
+          </div>
+        )}
+
+        {activeTab === "storage" && (
+          <div className="storage-grid">
+            <div className="storage-card">
+              <Database className="storage-icon" />
+              <h3>Local Storage</h3>
+              <p className="storage-amount">{getStorageUsage()} KB</p>
+              <div className="storage-bar">
+                <div className="storage-fill"></div>
+              </div>
+            </div>
+
+            <div className="storage-card">
+              <MessageSquare className="storage-icon" />
+              <h3>Total Messages</h3>
+              <p className="storage-amount">{usageStats?.totalEvents || 0}</p>
+            </div>
+
+            <div className="storage-card">
+              <Users className="storage-icon" />
+              <h3>Total Sessions</h3>
+              <p className="storage-amount">{usageStats?.totalSessions || 0}</p>
+            </div>
+          </div>
+        )}
+
+        {activeTab === "usage" && (
+          <div className="usage-grid">
+            {insightsData?.providerStats?.map((stat) => (
+              <div key={stat.provider} className="usage-card">
+                <h3>{stat.provider}</h3>
+                <div className="usage-stats">
+                  <div className="usage-stat">
+                    <span className="label">Total Calls:</span>
+                    <span className="value">{stat.totalCalls}</span>
+                  </div>
+                  <div className="usage-stat">
+                    <span className="label">Success Rate:</span>
+                    <span className="value">
+                      {stat.successRate.toFixed(1)}%
+                    </span>
+                  </div>
