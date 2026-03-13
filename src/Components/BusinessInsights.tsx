@@ -357,3 +357,92 @@ const BusinessInsights: React.FC<BusinessInsightsProps> = ({ onBack }) => {
                       {stat.successRate.toFixed(1)}%
                     </span>
                   </div>
+                  <div className="usage-stat">
+                    <span className="label">Avg Duration:</span>
+                    <span className="value">{stat.avgDuration}ms</span>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {activeTab === "time-trends" && (
+          <div className="time-trends-grid">
+            <div className="trend-card">
+              <BarChart3 className="trend-icon" />
+              <h3>Peak Activity Hour</h3>
+              <p className="trend-value">
+                {timeAndTrends?.peakHour
+                  ? `${timeAndTrends.peakHour}:00 - ${
+                      parseInt(timeAndTrends.peakHour) + 1
+                    }:00`
+                  : "N/A"}
+              </p>
+            </div>
+
+            <div className="trend-card">
+              <TrendingUp className="trend-icon" />
+              <h3>Today's Activity</h3>
+              <p className="trend-value">
+                {Object.values(timeAndTrends?.hourlyActivity || {}).reduce(
+                  (a, b) => a + b,
+                  0
+                ) || 0}{" "}
+                events
+              </p>
+            </div>
+
+            <div className="trend-card">
+              <Clock className="trend-icon" />
+              <h3>Hourly Breakdown</h3>
+              <div className="hourly-chart">
+                {Array.from({ length: 24 }, (_, i) => {
+                  const hourValue =
+                    timeAndTrends?.hourlyActivity[i.toString()] || 0;
+                  const maxValue = Math.max(
+                    ...Object.values(timeAndTrends?.hourlyActivity || {}),
+                    1
+                  );
+                  const barHeight = (hourValue / maxValue) * 200;
+
+                  return (
+                    <div key={i} className="hour-bar-container">
+                      <div
+                        className="hour-bar"
+                        style={{
+                          height: `${barHeight}px`,
+                        }}
+                      ></div>
+                      <span className="hour-label">{hourValue}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {activeTab === "engagement" && (
+          <div className="engagement-grid">
+            <div className="engagement-card">
+              <Users className="engagement-icon" />
+              <h3>Avg Events per Session</h3>
+              <p className="engagement-value">
+                {userEngagement?.avgEventsPerSession || 0}
+              </p>
+            </div>
+
+            <div className="engagement-card">
+              <Timer className="engagement-icon" />
+              <h3>Avg Session Duration</h3>
+              <p className="engagement-value">
+                {userEngagement?.avgSessionDuration || 0} minutes
+              </p>
+            </div>
+
+            <div className="engagement-card">
+              <MessageSquare className="engagement-icon" />
+              <h3>Total Conversations</h3>
+              <p className="engagement-value">
+                {userEngagement?.totalConversations || 0}
