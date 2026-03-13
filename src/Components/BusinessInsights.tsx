@@ -177,3 +177,93 @@ const BusinessInsights: React.FC<BusinessInsightsProps> = ({ onBack }) => {
           <div className="header-title">
             <Database className="header-icon" />
             <div>
+              <h1>Business Insights Dashboard</h1>
+              <p>Analytics & Performance Metrics</p>
+            </div>
+          </div>
+        </div>
+        <button onClick={fetchData} className="refresh-btn">
+          <Activity size={20} />
+          Refresh
+        </button>
+      </div>
+
+      <div className="tabs-container">
+        {tabs.map((tab) => {
+          const Icon = tab.icon;
+          return (
+            <button
+              key={tab.id}
+              className={`tab-btn ${activeTab === tab.id ? "active" : ""}`}
+              onClick={() => setActiveTab(tab.id)}
+            >
+              <Icon size={18} />
+              <span>{tab.label}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="tab-content">
+        {activeTab === "overview" && (
+          <div className="overview-grid">
+            <div className="stat-card">
+              <div className="stat-icon-wrapper">
+                <MessageSquare className="stat-icon" />
+              </div>
+              <div className="stat-info">
+                <h3>Total Events</h3>
+                <p className="stat-value">{usageStats?.totalEvents || 0}</p>
+              </div>
+            </div>
+
+            <div className="stat-card">
+              <div className="stat-icon-wrapper">
+                <Users className="stat-icon" />
+              </div>
+              <div className="stat-info">
+                <h3>Total Sessions</h3>
+                <p className="stat-value">{usageStats?.totalSessions || 0}</p>
+              </div>
+            </div>
+
+            <div className="stat-card">
+              <div className="stat-icon-wrapper">
+                <Zap className="stat-icon" />
+              </div>
+              <div className="stat-info">
+                <h3>Recent Events (24h)</h3>
+                <p className="stat-value">{usageStats?.recentEvents || 0}</p>
+              </div>
+            </div>
+
+            <div className="stat-card">
+              <div className="stat-icon-wrapper">
+                <Activity className="stat-icon" />
+              </div>
+              <div className="stat-info">
+                <h3>Active Sessions</h3>
+                <p className="stat-value">{usageStats?.recentSessions || 0}</p>
+              </div>
+            </div>
+
+            <div className="stat-card wide">
+              <div className="stat-icon-wrapper">
+                <Database className="stat-icon" />
+              </div>
+              <div className="stat-info">
+                <h3>Storage Used</h3>
+                <p className="stat-value">{getStorageUsage()} KB</p>
+              </div>
+            </div>
+
+            <div className="stat-card wide">
+              <div className="stat-icon-wrapper">
+                <Clock className="stat-icon" />
+              </div>
+              <div className="stat-info">
+                <h3>Uptime Indicator</h3>
+                <p className="stat-value">100%</p>
+              </div>
+            </div>
+          </div>
