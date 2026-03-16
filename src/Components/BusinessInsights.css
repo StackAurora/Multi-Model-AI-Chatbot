@@ -352,3 +352,180 @@
 .storage-card h3 {
   font-size: 1.6rem;
   color: #888;
+  margin: 0;
+}
+
+.storage-amount {
+  font-size: 2.4rem;
+  font-weight: 700;
+  color: #ffffff;
+  margin: 0;
+}
+
+.storage-bar {
+  width: 100%;
+  height: 1rem;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 1rem;
+  overflow: hidden;
+  margin-top: 1rem;
+}
+
+.storage-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #f42f5f 0%, #fe8d5c 100%);
+  width: 65%;
+  animation: shimmer 2s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  0%,
+  100% {
+    background: linear-gradient(90deg, #f42f5f 0%, #fe8d5c 100%);
+  }
+  50% {
+    background: linear-gradient(90deg, #fe8d5c 0%, #f42f5f 100%);
+  }
+}
+
+/* Usage Grid */
+.usage-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 2rem;
+}
+
+.usage-card {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(244, 47, 95, 0.2);
+  border-radius: 1.2rem;
+  padding: 2rem;
+  backdrop-filter: blur(10px);
+}
+
+.usage-card h3 {
+  font-size: 1.8rem;
+  color: #ffffff;
+  text-transform: uppercase;
+  margin-bottom: 1.5rem;
+  font-weight: 600;
+}
+
+.usage-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.usage-stat {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.usage-stat .label {
+  color: #888;
+  font-size: 1.4rem;
+}
+
+.usage-stat .value {
+  color: #ffffff;
+  font-size: 1.4rem;
+  font-weight: 600;
+}
+
+/* Empty State */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 4rem;
+  color: #888;
+}
+
+.empty-state p {
+  font-size: 1.6rem;
+  margin-top: 1rem;
+}
+
+/* Time & Trends Grid */
+.time-trends-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 2rem;
+}
+
+.trend-card {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(244, 47, 95, 0.2);
+  border-radius: 1.2rem;
+  padding: 2rem;
+  backdrop-filter: blur(10px);
+}
+
+.trend-card:has(.hourly-chart) {
+  grid-column: 1 / -1;
+}
+
+.trend-icon {
+  width: 3rem;
+  height: 3rem;
+  color: #f42f5f;
+  margin-bottom: 1rem;
+}
+
+.trend-card h3 {
+  font-size: 1.6rem;
+  color: #888;
+  margin-bottom: 1rem;
+}
+
+.trend-value {
+  font-size: 2.4rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+/* Hourly Chart */
+.hourly-chart {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 0.2rem;
+  margin-top: 1.5rem;
+  padding-bottom: 3rem;
+  min-height: 250px;
+}
+
+.hour-bar-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  flex: 1;
+  max-width: 40px;
+}
+
+.hour-bar {
+  width: 100%;
+  min-height: 3px;
+  background: linear-gradient(180deg, #f42f5f 0%, #fe8d5c 100%);
+  border-radius: 0.3rem;
+  transition: all 0.3s ease-out;
+  box-shadow: 0 2px 8px rgba(244, 47, 95, 0.3);
+}
+
+.hour-bar:hover {
+  box-shadow: 0 4px 12px rgba(244, 47, 95, 0.5);
+  transform: translateY(-2px);
+}
+
+.hour-label {
+  font-size: 0.75rem;
+  color: #888;
+  white-space: nowrap;
+  text-align: center;
+}
+
