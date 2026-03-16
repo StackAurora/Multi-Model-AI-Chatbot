@@ -446,3 +446,93 @@ const BusinessInsights: React.FC<BusinessInsightsProps> = ({ onBack }) => {
               <h3>Total Conversations</h3>
               <p className="engagement-value">
                 {userEngagement?.totalConversations || 0}
+              </p>
+            </div>
+          </div>
+        )}
+
+        {activeTab === "errors" && (
+          <div className="errors-grid">
+            <div className="error-card">
+              <AlertTriangle className="error-icon" />
+              <h3>Total Errors</h3>
+              <p className="error-value">{errorMonitoring?.totalErrors || 0}</p>
+            </div>
+
+            <div className="error-card">
+              <CheckCircle className="error-icon success-icon" />
+              <h3>Overall Success Rate</h3>
+              <p className="error-value">
+                {errorMonitoring?.successRate.toFixed(1) || 0}%
+              </p>
+            </div>
+
+            {Object.entries(errorMonitoring?.errorsByProvider || {}).map(
+              ([provider, count]) => (
+                <div key={provider} className="error-card">
+                  <XCircle className="error-icon" />
+                  <h3>{provider}</h3>
+                  <p className="error-value">{count as number} errors</p>
+                </div>
+              )
+            )}
+          </div>
+        )}
+
+        {activeTab === "performance" && (
+          <div className="performance-grid">
+            <div className="performance-card">
+              <Zap className="performance-icon fast-icon" />
+              <h3>Fast Requests (&lt;1s)</h3>
+              <p className="performance-value">
+                {performance?.fastRequests || 0}
+              </p>
+            </div>
+
+            <div className="performance-card">
+              <Clock className="performance-icon normal-icon" />
+              <h3>Normal Requests (1-3s)</h3>
+              <p className="performance-value">
+                {performance?.normalRequests || 0}
+              </p>
+            </div>
+
+            <div className="performance-card">
+              <AlertTriangle className="performance-icon slow-icon" />
+              <h3>Slow Requests (&gt;3s)</h3>
+              <p className="performance-value">
+                {performance?.slowRequests || 0}
+              </p>
+            </div>
+
+            <div className="performance-card">
+              <Gauge className="performance-icon" />
+              <h3>Min Duration</h3>
+              <p className="performance-value">
+                {performance?.minDuration || 0}ms
+              </p>
+            </div>
+
+            <div className="performance-card">
+              <Gauge className="performance-icon" />
+              <h3>Median Duration</h3>
+              <p className="performance-value">
+                {performance?.medianDuration || 0}ms
+              </p>
+            </div>
+
+            <div className="performance-card">
+              <Gauge className="performance-icon" />
+              <h3>Max Duration</h3>
+              <p className="performance-value">
+                {performance?.maxDuration || 0}ms
+              </p>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default BusinessInsights;
