@@ -529,3 +529,180 @@
   text-align: center;
 }
 
+/* User Engagement Grid */
+.engagement-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 2rem;
+}
+
+.engagement-card {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(244, 47, 95, 0.2);
+  border-radius: 1.2rem;
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 1rem;
+  backdrop-filter: blur(10px);
+}
+
+.engagement-icon {
+  width: 4rem;
+  height: 4rem;
+  color: #f42f5f;
+}
+
+.engagement-card h3 {
+  font-size: 1.4rem;
+  color: #888;
+  margin: 0;
+}
+
+.engagement-value {
+  font-size: 3rem;
+  font-weight: 700;
+  color: #ffffff;
+  margin: 0;
+}
+
+/* Error Monitoring Grid */
+.errors-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 2rem;
+}
+
+.error-card {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(239, 68, 68, 0.2);
+  border-radius: 1.2rem;
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 1rem;
+  backdrop-filter: blur(10px);
+}
+
+.error-icon {
+  width: 4rem;
+  height: 4rem;
+  color: #ef4444;
+}
+
+.success-icon {
+  color: #22c55e !important;
+}
+
+.error-card h3 {
+  font-size: 1.4rem;
+  color: #888;
+  margin: 0;
+}
+
+.error-value {
+  font-size: 3rem;
+  font-weight: 700;
+  color: #ffffff;
+  margin: 0;
+}
+
+/* Performance Grid */
+.performance-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 2rem;
+}
+
+.performance-card {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(244, 47, 95, 0.2);
+  border-radius: 1.2rem;
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 1rem;
+  backdrop-filter: blur(10px);
+}
+
+.performance-icon {
+  width: 4rem;
+  height: 4rem;
+  color: #f42f5f;
+}
+
+.fast-icon {
+  color: #22c55e !important;
+}
+
+.normal-icon {
+  color: #eab308 !important;
+}
+
+.slow-icon {
+  color: #ef4444 !important;
+}
+
+.performance-card h3 {
+  font-size: 1.4rem;
+  color: #888;
+  margin: 0;
+}
+
+.performance-value {
+  font-size: 3rem;
+  font-weight: 700;
+  color: #ffffff;
+  margin: 0;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .business-insights-container {
+    padding: 1rem;
+  }
+
+  .insights-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  .insights-header h1 {
+    font-size: 2.2rem;
+  }
+
+  .tabs-container {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .tab-btn {
+    font-size: 1.2rem;
+    padding: 0.8rem 1.2rem;
+  }
+
+  .overview-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .stat-card.wide {
+    grid-column: span 1;
+  }
+
+  .providers-grid,
+  .storage-grid,
+  .usage-grid,
+  .time-trends-grid,
+  .engagement-grid,
+  .errors-grid,
+  .performance-grid {
+    grid-template-columns: 1fr;
+  }
+}
