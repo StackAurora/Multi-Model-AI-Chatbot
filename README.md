@@ -106,3 +106,112 @@ ai-chat-bot/
 │   ├── events.ts              # POST /api/events - Track analytics events
 │   ├── usage.ts               # GET /api/usage - Usage statistics
 │   ├── insights.ts            # GET /api/insights - Provider analytics
+│   ├── providers.ts           # GET /api/providers - Provider details
+│   └── dashboard.ts           # GET /api/dashboard - All analytics data
+├── prisma/
+│   └── schema.prisma          # Database schema (PostgreSQL)
+├── public/
+│   ├── ai.svg                 # Background SVG
+│   ├── chatbot.svg           # App icon
+│   └── favicon.ico           # Browser favicon
+├── src/
+│   ├── Components/
+│   │   ├── ChatBotApp.tsx    # Main chat interface
+│   │   ├── ChatBotApp.css    # Chat styles
+│   │   ├── ChatBotStart.tsx  # Welcome screen
+│   │   ├── ChatBotStart.css # Welcome styles
+│   │   ├── BusinessInsights.tsx  # Analytics dashboard
+│   │   ├── BusinessInsights.css # Dashboard styles
+│   │   ├── Tooltip.tsx       # Tooltip component
+│   │   ├── Tooltip.css       # Tooltip styles
+│   │   ├── TypingIndicator.tsx
+│   │   └── TypingIndicator.css
+│   ├── hooks/
+│   │   └── useTypewriter.ts  # Typewriter animation hook
+│   ├── services/
+│   │   ├── aiService.ts       # AI API integration
+│   │   └── aiProviders.ts    # Provider configurations
+│   ├── App.tsx                # Root component
+│   ├── main.tsx              # Entry point
+│   ├── index.css             # Global styles
+│   └── vite-env.d.ts         # TypeScript environment types
+├── .env                       # Environment variables
+├── index.html                # HTML template
+├── package.json              # Dependencies & scripts
+├── tsconfig.json             # TypeScript config
+├── vite.config.ts            # Vite configuration
+└── README.md                 # This file
+```
+
+---
+
+## Installation
+
+### Prerequisites
+
+- Node.js (v18 or higher)
+- npm or yarn package manager
+- Git (for cloning)
+
+### Setup Steps
+
+1. **Clone the repository**
+
+   ```bash
+   git clone https://github.com/yourusername/ai-chat-bot.git
+   cd ai-chat-bot
+   ```
+
+2. **Install dependencies**
+
+   ```bash
+   npm install
+   ```
+
+3. **Configure environment variables** (See Configuration section below)
+
+4. **Start the development server**
+
+   ```bash
+   npm run dev
+   ```
+
+5. **Open your browser**
+   Navigate to `http://localhost:5173` (or the port shown in terminal)
+
+---
+
+## Configuration
+
+### Environment Variables Setup
+
+Create a `.env` file in the root directory with your AI provider API keys and database connection:
+
+```env
+# Google Gemini AI API (1.5M free tokens/month)
+VITE_GEMINI_API_KEY=your_gemini_api_key_here
+
+# Groq API (Fast Llama 3 - Always-free daily quota)
+VITE_GROQ_API_KEY=your_groq_api_key_here
+
+# OpenRouter API (Multi-model aggregator)
+VITE_OPENROUTER_API_KEY=your_openrouter_api_key_here
+
+# Hugging Face Inference API
+VITE_HUGGINGFACE_API_KEY=your_huggingface_api_key_here
+
+# OpenAI API
+VITE_OPENAI_API_KEY=your_openai_api_key_here
+
+# PostgreSQL Database Connection (for Analytics)
+DATABASE_URL=postgresql://username:password@hostname:port/database?sslmode=require
+```
+
+**Note**: For local development, the analytics API endpoints will not work (they require Vercel deployment). The frontend will gracefully handle this with dev-mode guards.
+
+### How to Get API Keys
+
+#### Google Gemini API
+
+1. Visit [Google AI Studio](https://makersuite.google.com/app/apikey)
+2. Sign in with your Google account
