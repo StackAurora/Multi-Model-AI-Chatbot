@@ -215,3 +215,112 @@ DATABASE_URL=postgresql://username:password@hostname:port/database?sslmode=requi
 
 1. Visit [Google AI Studio](https://makersuite.google.com/app/apikey)
 2. Sign in with your Google account
+3. Click "Create API Key"
+4. Copy and paste into `.env` file
+
+#### Groq API
+
+1. Visit [Groq Console](https://console.groq.com/)
+2. Sign up or log in
+3. Navigate to API Keys section
+4. Create and copy your API key
+
+#### OpenRouter API
+
+1. Visit [OpenRouter.ai](https://openrouter.ai/)
+2. Sign up for an account
+3. Go to Keys section
+4. Create a new key
+
+#### Hugging Face API (Inference Providers)
+
+**Important**: Hugging Face has migrated to a new Inference Providers API. The old endpoint is deprecated.
+
+1. Visit [Hugging Face](https://huggingface.co/)
+2. Create an account
+3. Go to Settings > Access Tokens (or [hf.co/settings/tokens](https://hf.co/settings/tokens))
+4. Create a **fine-grained token** with **"Make calls to Inference Providers"** permission
+5. Copy and paste into `.env` file
+
+**Note**: The app now uses the new OpenAI-compatible endpoint at `https://router.huggingface.co/v1/chat/completions` for better reliability and access to multiple models. The old `api-inference.huggingface.co` endpoint was deprecated in January 2025 and returns 404 errors. The app automatically tries 16 different free-tier models in order until one responds successfully (6 primary models + 10 fallback models).
+
+#### OpenAI API
+
+1. Visit [OpenAI Platform](https://platform.openai.com/)
+2. Sign up or log in
+3. Go to API Keys section
+4. Create a new secret key
+
+#### PostgreSQL Database (Neon)
+
+The Business Insights feature requires a PostgreSQL database for storing analytics data.
+
+1. Visit [Neon Console](https://neon.tech/)
+2. Sign up for a free account (generous free tier)
+3. Create a new project
+4. Copy the connection string from your dashboard
+5. Paste it into your `.env` file as `DATABASE_URL`
+
+**Note**: The connection string format should be:
+
+```
+DATABASE_URL=postgresql://username:password@hostname:port/database?sslmode=require
+```
+
+1. **Set up the database schema**:
+
+   ```bash
+   npx prisma generate
+   npx prisma db push
+   ```
+
+### Important Notes
+
+- ⚠️ **Never commit your `.env` file to version control**
+- The `.env` file is already in `.gitignore`
+- You can use any combination of providers (at least one is required)
+- The app will automatically fallback to available providers if one fails
+- The database is **only needed** for the Business Insights analytics feature
+- Analytics tracking is **anonymous** and uses session-based tracking (no user accounts required)
+
+---
+
+## Usage
+
+### Basic Usage
+
+1. **Start the application**
+
+   ```bash
+   npm run dev
+   ```
+
+2. **Click "Get Started"** on the welcome screen
+
+3. **Select AI Provider** from the dropdown menu in the header
+
+4. **Type your message** in the input field
+
+5. **Send message** by:
+   - Pressing Enter key
+   - Clicking the send button
+   - Using the emoji picker to add emojis
+
+### Advanced Features
+
+- **Create New Chat**: Click the "+" button in the sidebar
+- **Switch Between Chats**: Click on any chat in the sidebar
+- **Delete Chat**: Click the "X" icon on any chat item
+- **Toggle Sidebar**: Click the hamburger menu button
+- **Auto Provider Selection**: Leave "Auto" selected for automatic fallback
+- **Business Insights Dashboard**: Click the "📊 Insights" button in the header to view analytics
+
+### Business Insights Dashboard
+
+The Business Insights page provides comprehensive analytics and performance metrics:
+
+#### Overview Tab
+
+- Total events and sessions
+- Recent activity (24h)
+- Active sessions
