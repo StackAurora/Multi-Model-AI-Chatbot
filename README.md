@@ -1,0 +1,108 @@
+# AI Chat Hub - Universal Multi-Provider Assistant - React, TypeScript, Vite FullStack Project (Multi-Model AI Chatbot including Business Insights & Performance Dashboard)
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![React](https://img.shields.io/badge/React-18.3.1-blue)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.6.3-blue)](https://www.typescriptlang.org/)
+[![Vite](https://img.shields.io/badge/Vite-7.1.12-blue)](https://vitejs.dev/)
+[![Prisma ORM](https://img.shields.io/badge/Prisma_ORM-6.1.1-blue)](https://www.prisma.io/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16.3-blue)](https://www.postgresql.org/)
+[![Vercel Serverless Functions](https://img.shields.io/badge/Vercel_Serverless_Functions-5.1.12-blue)](https://vercel.com/)
+
+A modern, responsive AI chat bot application supporting multiple AI providers including Google Gemini, Groq, OpenRouter, Hugging Face, and OpenAI and enable to store the chat history. Built with React, TypeScript, and Vite including business-insights analytics and performance dashboard, typewriter effect, and animated icons for the best user experience.
+
+- **Live-Demo:** [https://multi-ai-chat-hub.vercel.app/](https://multi-ai-chat-hub.vercel.app/)
+
+**Author:** [Arnob Mahmud](https://www.arnobmahmud.com/) | **License:** [MIT](./LICENSE)
+
+> 🌟 **Open Source Project** - This is an open-source project. Feel free to use, enhance, and extend this project to the next level! Contributions, improvements, forks, and stars are always welcome. Together, we can make this portfolio template even better!
+
+![Screenshot 2025-10-26 at 12 23 05](https://github.com/user-attachments/assets/3455c420-1ef0-4386-8ee1-6af569c30a52)
+![Screenshot 2025-10-26 at 12 23 53](https://github.com/user-attachments/assets/62de71c5-3c32-4a87-a82c-8e46baa817d8)
+![Screenshot 2025-10-26 at 12 24 13](https://github.com/user-attachments/assets/cfc05f0f-2754-453c-be8b-83f502c3b9f2)
+![Screenshot 2025-10-26 at 12 24 33](https://github.com/user-attachments/assets/6be72f08-b00b-412e-a15a-983bcc5bfc23)
+![Screenshot 2025-10-26 at 12 24 50](https://github.com/user-attachments/assets/4b3a429c-0666-40b1-b69e-b075d13835d5)
+![Screenshot 2025-10-26 at 12 24 57](https://github.com/user-attachments/assets/ccc4a310-ac52-4fcd-a648-186088c968a0)
+![Screenshot 2025-10-26 at 12 25 09](https://github.com/user-attachments/assets/5d95c8fc-bff5-4af9-8c37-eab9422542a7)
+![Screenshot 2025-10-26 at 12 25 20](https://github.com/user-attachments/assets/ef3b9bc0-60cf-457e-94f9-30cbc4ff7d2f)
+![Screenshot 2025-10-26 at 12 25 33](https://github.com/user-attachments/assets/c6be8309-63aa-44eb-ba12-c72dc7438885)
+![Screenshot 2025-10-26 at 12 25 36](https://github.com/user-attachments/assets/d91bef44-463d-4b9d-868f-277ef3eb81e2)
+
+## Table of Contents
+
+- [Overview](#overview)
+- [Features](#features)
+- [Technologies Used](#technologies-used)
+- [Project Structure](#project-structure)
+- [Installation](#installation)
+- [Configuration](#configuration)
+- [Usage](#usage)
+- [Project Walkthrough](#project-walkthrough)
+- [Component Details](#component-details)
+- [API Integration](#api-integration)
+- [Reusing Components](#reusing-components)
+- [Deployment](#deployment)
+- [Conclusion](#conclusion)
+
+---
+
+## Overview
+
+AI Chat Hub is a comprehensive, production-ready chat application that integrates with multiple AI providers, offering users the flexibility to choose their preferred AI model or let the system automatically select the best available option. The application features a modern UI with dark theme, responsive design, chat history management, and real-time AI interactions.
+
+---
+
+## Features
+
+### Core Functionalities
+
+- **Multi-Provider AI Support**: Seamlessly switch between Google Gemini, Groq, OpenRouter, Hugging Face, and OpenAI
+- **Auto Fallback System**: Automatic provider switching when one fails
+- **Chat History Management**: Save and manage multiple conversation threads with local storage persistence
+- **Real-time Typing Indicator**: Visual feedback when AI is processing
+- **Emoji Picker**: Add emojis to messages with an intuitive picker interface
+- **Business Insights Dashboard**: Real-time analytics and performance metrics for admin monitoring
+- **Anonymous Session Tracking**: Track usage patterns, API calls, and user engagement without authentication
+- **Responsive Design**: Optimized for desktop, tablet, and mobile devices
+- **Dark Theme**: Modern dark UI with gradient accents
+- **Typewriter Effect**: Elegant text animation for enhanced user experience
+- **Collapsible Sidebar**: Efficient space management on all screen sizes
+- **Tooltip System**: Informative tooltips for better UX
+
+---
+
+## Technologies Used
+
+### Frontend Framework & Libraries
+
+- **React 18.3.1**: Modern UI library with hooks
+- **TypeScript 5.6.3**: Type-safe JavaScript
+- **Vite 7.1.12**: Fast build tool and dev server
+- **Lucide React**: Modern icon library
+
+### Backend & Database
+
+- **Prisma ORM**: Type-safe database access
+- **PostgreSQL (Neon)**: Serverless PostgreSQL database
+- **Vercel Serverless Functions**: API endpoints for analytics
+
+### UI Components & Assets
+
+- **Emoji Mart**: Professional emoji picker component
+- **Boxicons**: Modern icon library
+- **Font Awesome**: Additional icon set
+
+### Developer Tools
+
+- **ESLint**: Code quality and linting
+- **TypeScript ESLint**: TypeScript-specific linting rules
+
+---
+
+## Project Structure
+
+```bash
+ai-chat-bot/
+├── api/                        # Vercel serverless functions
+│   ├── events.ts              # POST /api/events - Track analytics events
+│   ├── usage.ts               # GET /api/usage - Usage statistics
+│   ├── insights.ts            # GET /api/insights - Provider analytics
