@@ -432,3 +432,111 @@ App
 
 **Key Features**:
 
+- Manages chat messages and input
+- Handles AI provider selection
+- Manages emoji picker visibility
+- Controls sidebar collapse/expand
+- Implements message sending and receiving
+
+**Props**:
+
+```typescript
+interface ChatBotAppProps {
+  chats: Chat[];
+  setChats: React.Dispatch<React.SetStateAction<Chat[]>>;
+  activeChat: string | null;
+  setActiveChat: React.Dispatch<React.SetStateAction<string | null>>;
+  onNewChat: (initialMessage?: string) => void;
+}
+```
+
+**Key Methods**:
+
+- `sendMessage()`: Sends message to AI and handles response
+- `handleKeyDown()`: Handles Enter key press
+- `handleEmojiSelect()`: Adds emoji to input
+- `handleClickOutside()`: Closes dropdowns/pickers
+
+### ChatBotStart Component
+
+**Location**: `src/Components/ChatBotStart.tsx`
+
+**Purpose**: Welcome screen with typewriter animation
+
+**Key Features**:
+
+- Animated typewriter effect
+- "Get Started" button
+- Gradient background with SVG
+
+**Props**:
+
+```typescript
+interface ChatBotStartProps {
+  onStartChat: () => void;
+}
+```
+
+### Tooltip Component
+
+**Location**: `src/Components/Tooltip.tsx`
+
+**Purpose**: Reusable tooltip component
+
+**Usage**:
+
+```tsx
+<Tooltip text="Tooltip text" position="top">
+  <button>Hover me</button>
+</Tooltip>
+```
+
+**Features**:
+
+- Dynamic positioning
+- Auto-adjustment for fixed elements
+- Smooth animations
+- Multiple positions (top, bottom, left, right)
+
+### TypingIndicator Component
+
+**Location**: `src/Components/TypingIndicator.tsx`
+
+**Purpose**: Shows animated dots when AI is typing
+
+### BusinessInsights Component
+
+**Location**: `src/Components/BusinessInsights.tsx`
+
+**Purpose**: Analytics dashboard for monitoring user activity and performance
+
+**Key Features**:
+
+- Real-time analytics from PostgreSQL database
+- 8 different tabs for various metrics
+- Anonymous session tracking
+- Provider performance analytics
+- Hourly activity charts
+- Error monitoring
+
+**Props**:
+
+```typescript
+interface BusinessInsightsProps {
+  onBack: () => void;
+}
+```
+
+**Tabs**:
+
+1. **Overview**: Total events, sessions, storage, uptime
+2. **Provider Analytics**: Per-provider statistics
+3. **Storage & Performance**: Local storage and performance metrics
+4. **Usage Patterns**: Provider usage trends
+5. **Time & Trends**: Hourly/daily activity charts
+6. **User Engagement**: Session metrics
+7. **Error Monitoring**: Error tracking by provider
+8. **Performance**: Request speed distribution
+
+### useTypewriter Hook
+
