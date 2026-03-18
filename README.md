@@ -540,3 +540,112 @@ interface BusinessInsightsProps {
 
 ### useTypewriter Hook
 
+**Location**: `src/hooks/useTypewriter.ts`
+
+**Purpose**: Creates typewriter animation effect
+
+**Usage**:
+
+```typescript
+const { displayText, isComplete } = useTypewriter({
+  text: "Your text here",
+  speed: 50,
+  delay: 500,
+});
+```
+
+**Features**:
+
+- Configurable typing speed
+- Optional delay before starting
+- Returns completion status
+
+---
+
+## API Integration
+
+### Analytics API Endpoints
+
+The project includes serverless API endpoints for tracking and analytics:
+
+**Location**: `api/` directory (Vercel serverless functions)
+
+#### Available Endpoints
+
+1. **POST `/api/events`**: Track analytics events
+   - Records: API calls, success/failure, duration, provider
+   - Creates/updates session records
+   - Used by frontend to log all user interactions
+
+2. **GET `/api/usage`**: Fetch usage statistics
+   - Returns: Total events, sessions, recent activity
+   - Aggregates session and event data
+
+3. **GET `/api/insights`**: Fetch provider insights
+   - Returns: Provider stats, success rates, daily trends
+   - Calculates provider performance metrics
+
+4. **GET `/api/providers`**: Fetch detailed provider data
+   - Returns: Individual provider analytics
+   - Includes: Total calls, success/failure counts, avg duration
+
+5. **GET `/api/dashboard`**: Fetch all dashboard data
+   - Returns: Combined data from all analytics endpoints
+   - Single request for complete dashboard view
+
+#### Database Schema
+
+The analytics system uses PostgreSQL with the following schema:
+
+```prisma
+model Event {
+  id        String    @id @default(uuid())
+  sessionId String
+  eventType String
+  provider  String?
+  success   Boolean   @default(true)
+  duration  Int?      // Duration in milliseconds
+  metadata  String?   // JSON string for additional data
+  timestamp DateTime  @default(now())
+}
+
+model Session {
+  sessionId String   @id @unique
+  userAgent String?
+  platform  String?
+  startedAt DateTime @default(now())
+  lastSeen  DateTime @updatedAt
+}
+```
+
+### AI Service Architecture
+
+**Location**: `src/services/aiService.ts`
+
+**Purpose**: Centralized AI API integration with fallback mechanism
+
+### Provider Configuration
+
+**Location**: `src/services/aiProviders.ts`
+
+**Purpose**: Defines all AI provider configurations
+
+**Supported Providers**:
+
+1. **Google Gemini** (`gemini-2.5-flash`)
+   - Endpoint: `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent`
+   - Model: `gemini-2.5-flash`
+   - **Note**: Updated from Gemini 2.0 (discontinued March 31, 2026) to Gemini 2.5
+
+2. **Groq** (`llama-3.1-8b-instant`)
+   - Endpoint: `https://api.groq.com/openai/v1/chat/completions`
+   - Model: `llama-3.1-8b-instant`
+
+3. **OpenRouter** (`meta-llama/llama-3.2-3b-instruct:free`)
+   - Endpoint: `https://openrouter.ai/api/v1/chat/completions`
+   - Model: `meta-llama/llama-3.2-3b-instruct:free`
+
+4. **Hugging Face** (16 models with fallback - New Inference Providers API)
+   - Endpoint: `https://router.huggingface.co/v1/chat/completions` (OpenAI-compatible)
+   - Primary Models: `meta-llama/Llama-3.1-8B-Instruct`, `mistralai/Mistral-7B-Instruct-v0.3`, `HuggingFaceH4/zephyr-7b-beta`, `tiiuae/falcon-7b-instruct`, `google/gemma-2b-it`, `NousResearch/Hermes-2-Pro-Mistral-7B`
+   - Fallback Models: `mistralai/Mistral-7B-Instruct-v0.2`, `google/gemma-2b`, `google/gemma-7b`, `mistralai/Mixtral-8x7B-Instruct-v0.1`, `tiiuae/falcon-7b`, `microsoft/phi-1_5`, `bigscience/bloomz-560m`, `HuggingFaceH4/zephyr-7b-alpha`, `tiiuae/falcon-40b-instruct`, `facebook/bart-large-cnn`
