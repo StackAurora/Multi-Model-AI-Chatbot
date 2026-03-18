@@ -324,3 +324,111 @@ The Business Insights page provides comprehensive analytics and performance metr
 - Total events and sessions
 - Recent activity (24h)
 - Active sessions
+- Storage usage
+- Uptime indicator
+
+#### Provider Analytics Tab
+
+- API calls by provider
+- Success/failure rates
+- Average response times
+- Provider performance comparison
+
+#### Storage & Performance Tab
+
+- Local storage usage
+- Total messages and sessions
+- Performance metrics
+
+#### Usage Patterns Tab
+
+- Most-used providers
+- Success rates per provider
+- Average response times
+- Usage trends
+
+#### Time & Trends Tab
+
+- Hourly activity breakdown
+- Peak usage times
+- Daily event trends
+- Visual activity charts
+
+#### User Engagement Tab
+
+- Average events per session
+- Session duration
+- Total conversations
+- Engagement patterns
+
+#### Error Monitoring Tab
+
+- Total errors
+- Errors by provider
+- Overall success rate
+- Error patterns
+
+#### Performance Tab
+
+- Fast/Normal/Slow request distribution
+- Min/Median/Max duration
+- Performance metrics
+
+**Note**: The Business Insights feature requires Vercel deployment with a configured PostgreSQL database. It tracks anonymous session data and does not require user authentication.
+
+---
+
+## Project Walkthrough
+
+### Architecture Flow
+
+```bash
+User Input → ChatBotApp Component → AI Service → Provider API → Response → Display
+```
+
+### State Management
+
+The application uses React hooks for state management:
+
+- **App.tsx**: Manages global chat state, active chat, and chat list
+- **ChatBotApp.tsx**: Manages message state, input value, typing indicators
+- **Local Storage**: Persists chat history and messages
+
+### Data Flow
+
+1. **Message Creation**: User types message → stored in state
+2. **API Call**: Message sent to AI service → provider selected
+3. **Response Handling**: AI response received → displayed to user
+4. **Persistence**: All messages saved to localStorage
+5. **Chat Management**: Multiple chats managed with unique IDs
+
+### Component Hierarchy
+
+```bash
+App
+├── ChatBotStart (Initial Screen)
+└── ChatBotApp (Main Application)
+    ├── Chat List Sidebar
+    │   ├── Chat List Header
+    │   └── Chat List Items
+    └── Chat Window
+        ├── Chat Header
+        ├── Messages Area
+        └── Input Area
+            ├── Emoji Picker
+            ├── Input Field
+            └── Send Button
+```
+
+---
+
+## Component Details
+
+### ChatBotApp Component
+
+**Location**: `src/Components/ChatBotApp.tsx`
+
+**Purpose**: Main chat interface component
+
+**Key Features**:
+
