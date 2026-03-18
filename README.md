@@ -649,3 +649,112 @@ model Session {
    - Endpoint: `https://router.huggingface.co/v1/chat/completions` (OpenAI-compatible)
    - Primary Models: `meta-llama/Llama-3.1-8B-Instruct`, `mistralai/Mistral-7B-Instruct-v0.3`, `HuggingFaceH4/zephyr-7b-beta`, `tiiuae/falcon-7b-instruct`, `google/gemma-2b-it`, `NousResearch/Hermes-2-Pro-Mistral-7B`
    - Fallback Models: `mistralai/Mistral-7B-Instruct-v0.2`, `google/gemma-2b`, `google/gemma-7b`, `mistralai/Mixtral-8x7B-Instruct-v0.1`, `tiiuae/falcon-7b`, `microsoft/phi-1_5`, `bigscience/bloomz-560m`, `HuggingFaceH4/zephyr-7b-alpha`, `tiiuae/falcon-40b-instruct`, `facebook/bart-large-cnn`
+
+5. **OpenAI** (`gpt-4o-mini`)
+   - Endpoint: `https://api.openai.com/v1/responses`
+   - Model: `gpt-4o-mini`
+
+### Fallback Mechanism
+
+The AI service automatically tries providers in this order:
+
+1. Gemini
+2. Groq
+3. OpenRouter
+4. Hugging Face
+5. OpenAI
+
+If one provider fails, it automatically tries the next available provider.
+
+---
+
+## Reusing Components
+
+This project is designed with reusable components that can be easily integrated into other projects.
+
+### Using the Tooltip Component
+
+```tsx
+import Tooltip from "./Components/Tooltip";
+
+function MyComponent() {
+  return (
+    <Tooltip text="This is a tooltip" position="top">
+      <button>Hover me</button>
+    </Tooltip>
+  );
+}
+```
+
+### Using the Typewriter Hook
+
+```tsx
+import { useTypewriter } from "./hooks/useTypewriter";
+
+function MyComponent() {
+  const { displayText, isComplete } = useTypewriter({
+    text: "Loading...",
+    speed: 50,
+    delay: 0,
+  });
+
+  return <div>{displayText}</div>;
+}
+```
+
+### Using the AI Service
+
+```tsx
+import { aiService } from "./services/aiService";
+import { AIProvider } from "./services/aiProviders";
+
+async function sendMessage(message: string) {
+  try {
+    const response = await aiService.getChatResponse(message, "gemini");
+    console.log(response.content);
+  } catch (error) {
+    console.error("Error:", error);
+  }
+}
+```
+
+### Integration Example
+
+Here's how to integrate this chat system into your own project:
+
+1. **Copy the Components folder** to your project
+2. **Copy the services folder** for AI integration
+3. **Copy the hooks folder** for reusable hooks
+4. **Update API keys** in your `.env` file
+5. **Import and use** components as needed
+
+---
+
+## Deployment
+
+### Build for Production
+
+```bash
+npm run build
+```
+
+This creates an optimized production build in the `dist/` folder.
+
+### Deploy to Vercel
+
+1. **Install Vercel CLI**
+
+   ```bash
+   npm install -g vercel
+   ```
+
+2. **Set up Database**
+   - Create a Neon PostgreSQL database
+   - Copy your connection string
+   - Update your `DATABASE_URL` in `.env`
+
+3. **Deploy**
+
+   ```bash
+   vercel
+   ```
